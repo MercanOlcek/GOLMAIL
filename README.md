@@ -17,6 +17,7 @@ GolMail opens with your **15 most recent messages**, newest first. The first che
 | Keyword alerts | Watch for a phrase in the subject or body of new messages. A red banner appears for 10 seconds when a message matches. |
 | Read-only access | Check mail over IMAP without marking messages as read. |
 | Automatic reconnection | Keep using the interface while GolMail retries a lost connection. |
+| [Autostart](#autostart) | Open GolMail in your default terminal automatically when you sign in to your desktop. |
 | Terminal sessions | On supported Linux systems, reopen GolMail in the same terminal to sign in automatically. |
 
 ![Full-screen GolMail inbox showing connection status and the time of the last check](docs/inbox.png)
@@ -56,7 +57,9 @@ Some organizations and account security settings restrict app passwords. See [Go
 
 ## Autostart
 
-Launch GolMail once to confirm that the sign-in screen appears. Then run the **Enable** command for your system from the project directory. GolMail will open in its own terminal window each time you sign in to your desktop. You don’t need administrator privileges.
+Once you enable autostart, GolMail opens in your default terminal every time you sign in to your desktop. When you turn on or restart your computer, GolMail waits until your desktop session starts. If your computer signs you in automatically, the GolMail sign-in screen appears as your desktop loads.
+
+To set this up, launch GolMail once and make sure the sign-in screen appears. Then run the **Enable** command for your system once from the project directory. You don’t need administrator privileges. To stop GolMail from opening at login, run the **Disable** command.
 
 | System | Enable | Disable |
 | --- | --- | --- |
