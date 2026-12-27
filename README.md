@@ -1,33 +1,33 @@
 # GolMail
 
-**Gmail gelen kutunu terminalden takip et.** Yeni posta geldiğinde seçtiğin marş çalsın. Beklediğin bir kelime geçtiğinde göndereni ve konuyu ekranın üstünde gör.
+**Monitor your Gmail inbox from the terminal.** Play your favorite anthem when new mail arrives. When a message matches a keyword, see the sender and subject at the top of the screen.
 
-[Kurulum](#kurulum) · [Otomatik başlatma](#otomatik-başlatma) · [Kelime uyarısı](#kelime-uyarısı) · [Kısayollar](#kısayollar) · [Geliştirme](#geliştirme) · [Lisans](#lisans)
+[Installation](#installation) · [Autostart](#autostart) · [Keyword alerts](#keyword-alerts) · [Keyboard shortcuts](#keyboard-shortcuts) · [Development](#development) · [License](#license)
 
-![GolMail giriş ekranında ASCII logo, kar taneleri ve topa vuran futbolcu](docs/golmail-login.png)
+![GolMail sign-in screen with an ASCII logo, falling snow, and a footballer kicking a ball](docs/golmail-login.png)
 
-## Nasıl çalışır?
+## How it works
 
-GolMail açıldığında son **15 iletiyi** en yeniden en eskiye sıralar. İlk kontrolde ses çalmaz. Terminal açık kaldığı sürece yaklaşık **15 saniyede bir** Gmail’i kontrol eder. Aynı kontrolde birkaç ileti gelirse seçtiğin parçayı bir kez çalar.
+GolMail opens with your **15 most recent messages**, newest first. The first check is silent. While GolMail is running, it checks Gmail about **every 15 seconds**. If several messages arrive between checks, your selected track plays once.
 
-| Özellik | Kullanım |
+| Feature | What you can do |
 | --- | --- |
-| Tam ekran gelen kutusu | Göndereni, konuyu, bağlantı durumunu ve son kontrol saatini tek ekranda gör. |
-| MP3 bildirimi | Uygulama açıkken ses dosyası ekle, parçalar arasında geçiş yap ve seçimini dinle. |
-| Kelime uyarısı | Yeni postanın konusunda veya metninde geçen bir ifadeyi izle. Eşleşince 10 saniyelik kırmızı bir bildirim gör. |
-| Salt okunur erişim | GolMail iletileri IMAP üzerinden kontrol ederken okundu durumunu değiştirmez. |
-| Yeniden bağlanma | Bağlantı kesilirse GolMail yeniden dener. Beklerken terminali kullanmaya devam edebilirsin. |
-| Terminal oturumu | Desteklenen Linux sistemlerinde aynı terminalden tekrar açtığında otomatik giriş yapar. |
+| Full-screen inbox | See senders, subjects, connection status, and the time of the last check on one screen. |
+| MP3 notifications | Add files, switch tracks, and preview your selection while GolMail is running. |
+| Keyword alerts | Watch for a phrase in the subject or body of new messages. A red banner appears for 10 seconds when a message matches. |
+| Read-only access | Check mail over IMAP without marking messages as read. |
+| Automatic reconnection | Keep using the interface while GolMail retries a lost connection. |
+| Terminal sessions | On supported Linux systems, reopen GolMail in the same terminal to sign in automatically. |
 
-![GolMail tam ekran gelen kutusu, bağlantı durumu ve son kontrol saati](docs/inbox.png)
+![Full-screen GolMail inbox showing connection status and the time of the last check](docs/inbox.png)
 
-## Kurulum
+## Installation
 
-Python 3.11 veya üzeri, internet bağlantısı ve en az **44 sütun × 13 satırlık** bir terminal gerekir. Konu satırlarını daha rahat okumak için 80 × 24 veya daha büyük bir pencere kullan.
+You need Python 3.11 or later, an internet connection, and a terminal at least **44 columns × 13 rows**. For easier reading, use an 80 × 24 window or larger.
 
-Proje dizininde aşağıdaki komutları çalıştır.
+Run these commands from the project directory.
 
-**Linux ve macOS**
+**Linux and macOS**
 
 ```bash
 python3 -m venv .venv
@@ -43,100 +43,100 @@ py -m venv .venv
 .\.venv\Scripts\python.exe tracker.py
 ```
 
-Sonraki açılışlarda yalnızca son komutu çalıştırman yeterli. Arayüz için Blessed, ses için pygame-ce kullanılır.
+Next time, run only the last command. GolMail uses Blessed for the terminal interface and pygame-ce for audio.
 
-### Gmail ile giriş
+### Sign in to Gmail
 
-1. Google hesabında iki adımlı doğrulamayı etkinleştir.
-2. [Google Uygulama Şifreleri](https://myaccount.google.com/apppasswords) sayfasında GolMail için bir şifre oluştur.
-3. Giriş ekranında Gmail adresini yazıp **Enter** tuşuna bas.
-4. Google’ın oluşturduğu 16 haneli uygulama şifresini gir ve **Enter** ile bağlan. Normal hesap şifreni kullanma.
+1. Enable 2-Step Verification on your Google Account.
+2. Create a password for GolMail on the [Google App Passwords](https://myaccount.google.com/apppasswords) page.
+3. On the sign-in screen, enter your Gmail address and press **Enter**.
+4. Type the 16-character app password Google generated and press **Enter** to connect. Do not use your regular account password.
 
-Uygulama şifresi seçeneği bazı kurum hesaplarında veya hesap koruma ayarlarında görünmeyebilir. Ayrıntılar için [Google’ın Türkçe yardım sayfasına](https://support.google.com/accounts/answer/185833?hl=tr) bak.
+Some organizations and account security settings restrict app passwords. See [Google’s help page](https://support.google.com/accounts/answer/185833?hl=en) for details.
 
-## Otomatik başlatma
+## Autostart
 
-GolMail’i bilgisayarında bir kez çalıştırıp giriş ekranını gördükten sonra, proje klasöründe aşağıdaki **etkinleştirme** komutunu bir kez çalıştır. Sonraki masaüstü oturumlarında GolMail kendi terminal penceresinde açılır. Yönetici yetkisi gerekmez.
+Launch GolMail once to confirm that the sign-in screen appears. Then run the **Enable** command for your system from the project directory. GolMail will open in its own terminal window each time you sign in to your desktop. You don’t need administrator privileges.
 
-| Sistem | Etkinleştir | Kaldır |
+| System | Enable | Disable |
 | --- | --- | --- |
-| Linux ve macOS | `.venv/bin/python autostart.py install` | `.venv/bin/python autostart.py uninstall` |
+| Linux and macOS | `.venv/bin/python autostart.py install` | `.venv/bin/python autostart.py uninstall` |
 | Windows PowerShell | `.\.venv\Scripts\python.exe autostart.py install` | `.\.venv\Scripts\python.exe autostart.py uninstall` |
 
-Sanal ortamın adı `venv` ise komutlarda `.venv` yerine `venv` kullan. Ortam zaten etkinse tüm sistemlerde `python autostart.py install` yeterlidir.
+If your virtual environment is named `venv`, replace `.venv` with `venv` in the commands. If the environment is already active, run `python autostart.py install` on any platform.
 
-> **Otomatik başlatma Gmail’e giriş yapmaz.** Başlangıç kaydında Gmail adresi veya şifre tutulmaz. Yeniden başlatmadan sonra yeni terminalde giriş yapman gerekir. GolMail’i kapatırsan tekrar açılana kadar posta kontrolleri durur.
+> **Autostart does not sign you in to Gmail.** The startup entry stores neither your Gmail address nor your password. After a restart, sign in again in the new terminal. Closing GolMail pauses mail checks until you reopen it.
 
-- **Linux** — XDG otomatik başlatmayı destekleyen grafik masaüstünde `~/.config/autostart/golmail.desktop` kullanılır. Tanımlıysa `XDG_CONFIG_HOME` geçerlidir. Önce `xdg-terminal-exec`, başarısız olursa `x-terminal-emulator` kullanılır. İkisi de kurulu değilse terminali masaüstü seçer.
-- **macOS** — `~/Library/LaunchAgents/com.golmail.tracker.plist` `GolMail.command` dosyasını bu dosya türü için seçilen varsayılan uygulamayla açar.
-- **Windows** — Geçerli kullanıcının `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` anahtarına `GolMail` kaydı eklenir. Konsol uygulamasını Windows’un varsayılan terminali açar.
+- **Linux** — On desktops that support XDG Autostart, GolMail uses `~/.config/autostart/golmail.desktop` and respects `XDG_CONFIG_HOME` if set. It tries `xdg-terminal-exec` first, then `x-terminal-emulator`. If neither is installed, the desktop chooses the terminal.
+- **macOS** — The launch agent at `~/Library/LaunchAgents/com.golmail.tracker.plist` opens `GolMail.command` with the default application for that file type.
+- **Windows** — GolMail adds a `GolMail` entry to the current user’s `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` registry key. Windows opens the console app in the default terminal.
 
-Kurulum komutu mevcut kaydı günceller. Projeyi veya sanal ortamı taşırsan yeni konumdan tekrar çalıştır. Projeyi silmeden önce kaldırma komutunu kullan. Depoyu indirmek tek başına cihazın başlangıç ayarlarını değiştirmez.
+The install command updates any existing entry. If you move the project or virtual environment, run it again from the new location. Run the disable command before deleting the project. Downloading the repository alone leaves your startup settings unchanged.
 
-## Kelime uyarısı
+## Keyword alerts
 
-Gelen kutusunda **Ctrl+I** tuşlarına bas, `test` yaz ve **Enter** ile kaydet. Aşağıdaki örnekte yeni iletinin konusunda `test` geçtiği için GolMail, göndereni ve konuyu kırmızı başlığın altında gösteriyor.
+In the inbox, press **Ctrl+I**, type `test`, and press **Enter** to save. In the example below, the new message contains `test` in its subject, so GolMail displays the sender and subject under a red heading.
 
-![Test kelimesiyle eşleşen ileti için kırmızı bildirim ve gönderen bilgisi](docs/keyword-alert.png)
+![Red alert showing the sender of a message that matches the keyword test](docs/keyword-alert.png)
 
-- Bir seferde en fazla 64 karakterlik tek kelime veya ifade izlenir. Arama büyük ve küçük harf ayrımı yapmaz. Örneğin `ödeme`, `ödemeler` içinde de eşleşir.
-- Önce konu kontrol edilir. Gerekirse GolMail iletinin tamamını belleğe alır ve düz metni, düz metin yoksa HTML içeriğini inceler. Dosya eklerinin içinde arama yapmaz.
-- Yalnızca yeni iletiler taranır. Aynı kontrolde birden fazla eşleşme varsa en yeni eşleşme gösterilir. Yeni posta geldiğinde kelime eşleşmese de seçili parça çalar.
-- Uyarıyı kapatmak için **Ctrl+I** ile alanı aç, metni sil ve **Enter** tuşuna bas. Uygulamadan çıkınca kelime silinir.
+- Track one word or phrase of up to 64 characters at a time. Matching ignores case and includes partial matches. For example, `payment` matches `payments`.
+- GolMail checks the subject first. If needed, it loads the full message into memory and searches the plain text, falling back to HTML when plain text is unavailable. It skips attachments.
+- GolMail scans only new messages. If several match during one check, it displays the newest match. The selected track plays for all new mail, even when the keyword is absent.
+- To disable alerts, press **Ctrl+I**, clear the field, and press **Enter**. GolMail forgets the keyword when you quit.
 
-## Bildirim sesi
+## Notification sound
 
-MP3 dosyalarını [mp3/](mp3/) klasörüne yerleştir. GolMail bu klasörü ve proje kökünü iki saniyede bir tarar. Açılışta sıralamadaki ilk parçayı seçer. **←** ve **→** ile yaptığın seçim hemen geçerli olur. **P** ile dinleyip **S** ile durdurabilirsin.
+Place MP3 files in the [mp3/](mp3/) directory. GolMail scans this directory and the project root every two seconds. At startup, it selects the first track in the sorted list. Use **←** and **→** to switch tracks. Your selection takes effect immediately. Press **P** to preview and **S** to stop.
 
-Ses dosyası yoksa gelen kutusu ve kelime uyarıları çalışmaya devam eder. Listede yalnızca `.mp3` dosyaları görünür.
+Only `.mp3` files appear in the list. The inbox and keyword alerts still work without audio files.
 
-![Bildirim sesi olarak Trabzonspor marşının seçildiği gelen kutusu](docs/sound-selection.png)
+![GolMail inbox with a Trabzonspor anthem selected as the notification sound](docs/sound-selection.png)
 
-## Kısayollar
+## Keyboard shortcuts
 
-| Ekran | Tuş | İşlev |
+| Screen | Key | Action |
 | --- | --- | --- |
-| Giriş | Tab / Enter | Alan değiştir / ilerle veya giriş yap |
-| Gelen kutusu | ↑ / ↓ | İletiler arasında kaydır |
-| Gelen kutusu | ← / → | Önceki veya sonraki MP3’ü seç |
-| Gelen kutusu | P / S | Seçili parçayı çal / durdur |
-| Gelen kutusu | Ctrl+I veya Tab | Kelime alanını aç |
-| Kelime alanı | Enter / Esc | Değişikliği kaydet / iptal et |
-| Gelen kutusu | L | Kayıtlı oturumu sil ve giriş ekranına dön |
-| Gelen kutusu | Q veya Esc | Uygulamayı kapat ve desteklenen sistemlerde oturumu koru |
+| Sign-in | Tab / Enter | Switch fields / advance or sign in |
+| Inbox | ↑ / ↓ | Scroll through messages |
+| Inbox | ← / → | Select the previous or next MP3 |
+| Inbox | P / S | Play or stop the selected track |
+| Inbox | Ctrl+I or Tab | Open the keyword field |
+| Keyword field | Enter / Esc | Save or cancel changes |
+| Inbox | L | Clear the saved session and return to the sign-in screen |
+| Inbox | Q or Esc | Quit and keep the session on supported systems |
 
-## Oturum ve gizlilik
+## Sessions and privacy
 
-GolMail, Gmail’e TLS üzerinden bağlanır. Linux’ta `libkeyutils` kullanılabiliyorsa ilk başarılı eşitlemeden sonra e-posta adresini ve uygulama şifresini çekirdeğin oturum anahtarlığında en fazla **12 saat** tutar. Başka bir terminal oturumunda yeniden giriş gerekir. Anahtarlık desteği yoksa her açılışta giriş ekranı gösterilir.
+GolMail connects to Gmail over TLS. On Linux systems with `libkeyutils`, GolMail stores your email address and app password in the kernel’s session keyring for up to **12 hours** after the first successful sync. You need to sign in again in a different terminal session. Without keyring support, GolMail prompts you to sign in each time it starts.
 
-Terminali kapattıktan sonra kayıt süresi dolana kadar bellekte kalabilir. Aynı sistem kullanıcısı olarak çalışan başka süreçler bu kayda erişebilir. **Paylaşılan bilgisayarda çıkmadan önce L tuşuyla oturumu kapat.**
+The keyring entry may remain in memory after you close the terminal until it expires. Other processes running under the same user account may be able to access it. **On a shared computer, press L to sign out before quitting.**
 
-## Geliştirme
+## Development
 
-Posta kuralları ve uygulama katmanı dış bağdaştırıcıları içe aktarmaz. Terminal, kullanıcı girişlerini uygulamaya iletir. `tracker.py` Gmail, oturum ve ses bağdaştırıcılarını bağlar. Testlerde aynı arayüzlere uyan sahte nesneler kullanılabilir.
+The domain and application layers are independent of external adapters. The terminal passes user input to the application. `tracker.py` connects the Gmail, session, and audio adapters. Tests can substitute fake implementations of the same interfaces.
 
-| Konum | Sorumluluk |
+| Location | Responsibility |
 | --- | --- |
-| [autostart.py](autostart.py) | Kullanıcıya özel otomatik başlatma kaydını kurar veya kaldırır. |
-| [tracker.py](tracker.py) | Bağdaştırıcıları bir araya getirir ve terminali başlatır. |
-| [domain.py](golmail/domain.py) | Yeni iletileri belirler ve anahtar kelimeyi eşleştirir. |
-| [ports.py](golmail/ports.py) | Posta kutusu, oturum ve ses arayüzlerini tanımlar. |
-| [application.py](golmail/application.py) | Posta kontrollerini, yeniden bağlantıyı, doğrulanan oturumun kaydını ve bildirimleri yönetir. |
-| [gmail.py](golmail/adapters/gmail.py) | IMAP bağlantısını, ileti başlıklarını ve MIME gövdelerini işler. |
-| [audio.py](golmail/adapters/audio.py) | MP3 dosyalarını bulur ve çalar. |
-| [session.py](golmail/adapters/session.py) | Linux anahtarlığında oturum kaydını yönetir. |
-| [terminal/](golmail/adapters/terminal/) | Blessed ekranlarını ve klavye girişlerini yönetir. |
-| [animations/](golmail/adapters/terminal/animations/) | Giriş ekranındaki kar ve futbolcu animasyonlarını çizer. |
-| [tests/](tests/) | Posta, kelime, oturum ve arayüz davranışlarını sınar. |
+| [autostart.py](autostart.py) | Adds or removes the current user’s startup entry. |
+| [tracker.py](tracker.py) | Connects the adapters and starts the terminal interface. |
+| [domain.py](golmail/domain.py) | Identifies new messages and matches keywords. |
+| [ports.py](golmail/ports.py) | Defines the mailbox, session, and audio interfaces. |
+| [application.py](golmail/application.py) | Checks mail, retries connections, saves verified sessions, and handles notifications. |
+| [gmail.py](golmail/adapters/gmail.py) | Handles IMAP connections, message headers, and MIME bodies. |
+| [audio.py](golmail/adapters/audio.py) | Finds and plays MP3 files. |
+| [session.py](golmail/adapters/session.py) | Manages saved sessions in the Linux keyring. |
+| [terminal/](golmail/adapters/terminal/) | Renders screens with Blessed and handles keyboard input. |
+| [animations/](golmail/adapters/terminal/animations/) | Animates the snow and footballer on the sign-in screen. |
+| [tests/](tests/) | Tests inbox behavior, keyword matching, sessions, and the terminal interface. |
 
-Sanal ortam etkin durumdayken çevrimdışı testleri çalıştır.
+With the virtual environment active, run the offline tests.
 
 ```bash
 python -m unittest -v
 ```
 
-## Lisans
+## License
 
-GolMail’in kaynak kodu ve belgeleri [GNU Genel Kamu Lisansı, sürüm 3](LICENSE) (`GPL-3.0-only`) kapsamında sunulur. Müzik dosyaları bu lisansın dışındadır. Bu dosyaları paylaşmadan önce ilgili hak sahiplerinin dağıtım koşullarını kontrol et.
+GolMail’s source code and documentation are available under the [GNU General Public License, version 3](LICENSE) (`GPL-3.0-only`). This license excludes music files. Check the rights holders’ distribution terms before sharing those files.
 
 © 2026 Mercan Ölçek
