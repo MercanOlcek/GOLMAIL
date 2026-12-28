@@ -10,24 +10,34 @@ from .ui import Screen, View
 SPECIAL_KEYS = {"KEY_ESCAPE": "\x1b", "KEY_ENTER": "\r", "KEY_BACKSPACE": "\b"}
 
 
-def connect(watch, address, password, get_keyword):
+def connect(watch, address, password, get_keyword, *, get_dictation):
     events, stop = SimpleQueue(), Event()
     args = address, password, events, stop, get_keyword
-    Thread(target=watch, args=args, daemon=True).start()
+    Thread(target=watch, args=args, kwargs={"get_dictation": get_dictation}, daemon=True).start()
     return events, stop
 
 
 def dashboard_key(view, key, audio):
-    if key.name in ("KEY_LEFT", "KEY_RIGHT") and view.tracks:
+    if key.name == "KEY_DOWN":
+        view.offset += 1
+    elif key.name == "KEY_UP":
+        view.offset = max(0, view.offset - 1)
+    elif key.lower() == "d":
+        audio.silence()
+        view.notice = ""
+        if view.dictation:
+            view.dictation.set()
+            view.dictation = None
+        else:
+            view.dictation = Event()
+    elif view.dictation:
+        return
+    elif key.name in ("KEY_LEFT", "KEY_RIGHT") and view.tracks:
         step = 1 if key.name == "KEY_RIGHT" else -1
         index = (view.tracks.index(view.track) + step) % len(view.tracks)
         view.track = view.tracks[index]
         audio.silence()
         view.notice = ""
-    elif key.name == "KEY_DOWN":
-        view.offset += 1
-    elif key.name == "KEY_UP":
-        view.offset = max(0, view.offset - 1)
     elif key.lower() == "p":
         view.notice = audio.play(view.track)
     elif key.lower() == "s":
@@ -36,6 +46,8 @@ def dashboard_key(view, key, audio):
 
 
 def refresh_audio(view, audio, now, scan):
+    if view.dictation:
+        return 0
     if now >= scan:
         view.tracks = audio.sounds()
         if view.track not in view.tracks:
@@ -59,6 +71,7 @@ def apply_update(view, update, notice, now):
         view.active_field = 1
     if update.rows is not None:
         view.rows, view.offset = update.rows, 0
+        view.previews = update.previews or {}
     if update.status == ONLINE:
         view.synced = strftime("%H:%M:%S")
     if update.match:
@@ -105,17 +118,18 @@ def login_key(view, key, password):
     return password
 
 
-def main(t, watch, session: Session, audio: Audio):
+def main(t, watch, session: Session, audio: Audio, *, dictation=False):
     mail = MailSession(session, audio)
     address, saved = session.load()
-    view = View(address)
+    view = View(address, dictation=Event() if dictation else None)
     screen = Screen(t)
     password = ""
     scan = 0
     events = stop = None
 
     def start(secret):
-        return connect(watch, view.address, secret, lambda: view.keyword)
+        return connect(watch, view.address, secret, lambda: view.keyword,
+                       get_dictation=lambda: view.dictation)
 
     if saved:
         events, stop = start(saved)
@@ -128,7 +142,7 @@ def main(t, watch, session: Session, audio: Audio):
 
             if events is not None and not events.empty():
                 update = events.get_nowait()
-                notice = mail.handle(update, view.track)
+                notice = mail.handle(update, view.track, dictation=bool(view.dictation))
                 apply_update(view, update, notice, now)
 
             if view.banner and now >= view.expires:

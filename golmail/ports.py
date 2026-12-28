@@ -9,6 +9,8 @@ from .domain import Cursor, Row
 
 
 class Mailbox(Protocol):
+    previews: dict[int, str]
+
     def snapshot(self, previous: Cursor | None) -> tuple[Cursor, list[Row] | None]: ...
     def body(self, uid: int) -> str: ...
 
@@ -33,3 +35,7 @@ class Audio(Protocol):
     def play(self, track: Path | None) -> str: ...
     def playing(self) -> bool: ...
     def silence(self) -> None: ...
+
+
+Summarize = Callable[[str, str], str]
+Speak = Callable[[str], None]

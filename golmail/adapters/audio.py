@@ -1,5 +1,9 @@
 import os
+import subprocess
+import wave
 from contextlib import suppress
+from functools import cache
+from io import BytesIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,3 +49,21 @@ def play(track):
         return PLAYING
     except (pygame.error, OSError):
         return "Check audio output or MP3 file"
+
+
+@cache
+def _voice():
+    from piper import PiperVoice
+
+    return PiperVoice.load(ROOT / "voices" / "tr_TR-dfki-medium.onnx")
+
+
+def speak(text: str) -> None:
+    try:
+        audio = BytesIO()
+        with wave.open(audio, "wb") as wav:
+            _voice().synthesize_wav(text, wav)
+        subprocess.run(["aplay", "-q"], input=audio.getvalue(), timeout=30,
+                       stderr=subprocess.DEVNULL)
+    except (ImportError, subprocess.TimeoutExpired):
+        pass

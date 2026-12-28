@@ -3,7 +3,7 @@ import re
 import ssl
 from contextlib import contextmanager, suppress
 from email import policy
-from email.parser import BytesHeaderParser, BytesParser
+from email.parser import BytesParser
 from html.parser import HTMLParser
 
 from golmail.domain import Cursor, LIMIT
@@ -38,8 +38,7 @@ class VisibleText(HTMLParser):
             self.parts.append(data)
 
 
-def message_text(raw):
-    message = BytesParser(policy=policy.default).parsebytes(raw)
+def message_text(message):
     part = message.get_body(preferencelist=("plain", "html"))
     if not part:
         return ""
@@ -61,7 +60,9 @@ class Gmail:
 
     def body(self, uid):
         response = checked(self.client.uid("FETCH", str(uid), "(BODY.PEEK[])"))
-        return next((message_text(item[1]) for item in response if isinstance(item, tuple)), "")
+        parser = BytesParser(policy=policy.default)
+        return next((message_text(parser.parsebytes(item[1]))
+                     for item in response if isinstance(item, tuple)), "")
 
     def snapshot(self, previous):
         client = self.client
@@ -72,6 +73,7 @@ class Gmail:
         if state == previous:
             return state, None
 
+        self.previews = {}
         if not count:
             return state, []
 
@@ -80,14 +82,14 @@ class Gmail:
             window = max(LIMIT, next_uid - previous.next_uid)
         messages = checked(client.fetch(
             f"{max(1, count - window + 1)}:{count}",
-            "(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)])",
+            "(UID BODY.PEEK[]<0.32768>)",
         ))
-        return state, parse_headers(messages, next_uid)
+        return state, parse_headers(messages, next_uid, self.previews)
 
 
-def parse_headers(messages, next_uid):
+def parse_headers(messages, next_uid, previews=None):
     rows = []
-    parser = BytesHeaderParser(policy=policy.default)
+    parser = BytesParser(policy=policy.default)
     for part in messages:
         if not isinstance(part, tuple):
             continue
@@ -95,13 +97,16 @@ def parse_headers(messages, next_uid):
         uid = int(re.search(rb"UID (\d+)", meta).group(1))
         if uid >= next_uid:  # Arrived during fetch. Include on next poll.
             continue
+        message = parser.parsebytes(raw)
         try:
-            headers = parser.parsebytes(raw)
-            sender = headers["From"].addresses[0]
+            sender = message["From"].addresses[0]
             name = sender.display_name or sender.addr_spec
-            subject = str(headers["Subject"] or "(no subject)")
+            subject = str(message["Subject"] or "").strip()
         except (ValueError, IndexError, AttributeError):
             name, subject = "Unknown", "(unreadable headers)"
+        if previews is not None:
+            with suppress(ValueError, LookupError, AttributeError):
+                previews[uid] = " ".join(message_text(message).split())[:500]
         rows.append((uid, name, subject))
     rows.sort(reverse=True)
     return rows

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from threading import Event
 
 from golmail.application import LOGIN_ERROR, ONLINE, RETRYING
 from golmail.domain import Match, Row
@@ -39,9 +40,11 @@ class View:
     status: str = ""
     notice: str = ""
     synced: str = ""
+    dictation: Event | None = None
     tracks: list[Path] = field(default_factory=list)
     track: Path | None = None
     rows: list[Row] = field(default_factory=list)
+    previews: dict[int, str] = field(default_factory=dict)
     offset: int = 0
     keyword: str = ""
     draft: str | None = None
@@ -123,12 +126,16 @@ def render(t, width, height, view):
                 lines.append(gold("╞" + "═" * (w - 2) + "╡"))
             title = fit(f"  !  KELİME EŞLEŞTİ   “{match.keyword}”", w - 2)
             lines.append(gold("║") + t.bold_white_on_red(title) + gold("║"))
-            for label, value in (("Kimden", match.sender), ("Konu", match.subject)):
+            for label, value in (("Kimden", match.sender), ("Konu", match.subject or "Konusuz")):
                 lines.append(gold(f"║ {label:<8}") + snow(fit(value, inner - 8)) + gold(" ║"))
             if height >= 15:
                 lines.append(gold("╞" + "═" * (w - 2) + "╡"))
+        elif view.dictation:
+            border("├", "┤", "DİKTE AÇIK")
+            row("Yeni postalar sesli özetlenir", snow)
+            row("D  Dikteyi kapat", green)
         else:
-            border("├", "┤", "BİLDİRİM SESİ")
+            border("├", "┤", "MP3   ·   D  Dikteyi aç")
             name, count = "MP3 bulunamadı", ""
             if view.track:
                 name = view.track.stem.removeprefix("mp3indirdur-").replace("-", " ")
@@ -146,14 +153,22 @@ def render(t, width, height, view):
         border("├", "┤", "GELEN KUTUSU")
         col = min(40, inner // 3)
         row("KİMDEN".ljust(col) + "KONU", muted)
-        page = height - len(lines) - 3
+        available = height - len(lines) - 3
+        page = max(1, available // 2)
         view.offset = min(view.offset, max(0, len(view.rows) - page))
-        for _, sender, subject in view.rows[view.offset:view.offset + page]:
-            row(green(fit(sender, col - 1)) + " " + fit(subject, inner - col))
+        visible_rows = view.rows[view.offset:view.offset + page]
+        for uid, sender, subject in visible_rows:
+            preview = view.previews.get(uid) or "Önizleme yok"
+            title = subject or "Konusuz"
+            if available == 1:
+                title = fit(title, (inner - col) // 2).rstrip() + " · " + preview
+            row(green(fit(sender, col - 1)) + " " + fit(title, inner - col))
+            if available > 1:
+                row(fit("  " + preview, inner), muted)
         if not view.rows:
             row("Gelen kutusu boş" if view.synced else "Gmail bekleniyor…", muted)
         blank = muted("│ ") + " " * inner + muted(" │")
-        lines.extend([blank] * (page - max(1, len(view.rows))))
+        lines.extend([blank] * (height - len(lines) - 3))
         span = "0"
         if view.rows:
             end = min(len(view.rows), view.offset + page)

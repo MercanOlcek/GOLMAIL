@@ -22,6 +22,18 @@ GolMail opens with your **15 most recent messages**, newest first. The first che
 
 ![Full-screen GolMail inbox showing connection status and the time of the last check](docs/inbox.png)
 
+## Spoken summaries (Linux)
+
+With Ollama running locally and ALSA playback (aplay) installed, run:
+
+```bash
+ollama pull llama3
+.venv/bin/python -m piper.download_voices --download-dir voices tr_TR-dfki-medium
+GOLMAIL_SPEAK=1 .venv/bin/python tracker.py
+```
+
+This optional mode sends each new subject and up to 4,000 body characters to Ollama on 127.0.0.1. Piper uses the local Turkish DFKI voice and reads one short Turkish sentence per message aloud. People nearby may hear private information. Press **D** in the inbox to switch between speech and MP3. Enabling speech stops playback and locks MP3 selection, preview and alerts, even if Ollama is unavailable. Press **D** again to restore the previous track. Starting without GOLMAIL_SPEAK=1 selects MP3 mode.
+
 ## Installation
 
 You need Python 3.11 or later, an internet connection, and a terminal at least **44 columns × 13 rows**. For easier reading, use an 80 × 24 window or larger.
@@ -101,6 +113,7 @@ Only `.mp3` files appear in the list. The inbox and keyword alerts still work wi
 | --- | --- | --- |
 | Sign-in | Tab / Enter | Switch fields / advance or sign in |
 | Inbox | ↑ / ↓ | Scroll through messages |
+| Inbox | D | Toggle spoken summaries |
 | Inbox | ← / → | Select the previous or next MP3 |
 | Inbox | P / S | Play or stop the selected track |
 | Inbox | Ctrl+I or Tab | Open the keyword field |
