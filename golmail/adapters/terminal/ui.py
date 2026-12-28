@@ -151,28 +151,25 @@ def render(t, width, height, view):
                 visible = visible[1:]
             row(gold("Kelime  ") + snow(visible + "▏"))
         border("├", "┤", "GELEN KUTUSU")
-        col = min(40, inner // 3)
-        row("KİMDEN".ljust(col) + "KONU", muted)
-        available = height - len(lines) - 3
-        page = max(1, available // 2)
-        view.offset = min(view.offset, max(0, len(view.rows) - page))
-        visible_rows = view.rows[view.offset:view.offset + page]
-        for uid, sender, subject in visible_rows:
-            preview = view.previews.get(uid) or "Önizleme yok"
-            title = subject or "Konusuz"
-            if available == 1:
-                title = fit(title, (inner - col) // 2).rstrip() + " · " + preview
-            row(green(fit(sender, col - 1)) + " " + fit(title, inner - col))
-            if available > 1:
-                row(fit("  " + preview, inner), muted)
-        if not view.rows:
+        sender_width = min(30, inner // 3)
+        text_width = inner - sender_width - 3
+        separator = muted(" │ ")
+        row(muted(fit("KİMDEN", sender_width)) + separator + muted("METİN"))
+        inbox_end = height - 3
+        page = inbox_end - len(lines)
+        total = len(view.rows)
+        view.offset = min(view.offset, max(0, total - page))
+        if total:
+            end = min(view.offset + page, total)
+            span = f"{view.offset + 1}–{end}/{total}"
+            for uid, sender, subject in view.rows[view.offset:end]:
+                content = view.previews.get(uid) or subject or "—"
+                row(green(fit(sender, sender_width)) + separator + fit(content, text_width))
+        else:
+            span = "0"
             row("Gelen kutusu boş" if view.synced else "Gmail bekleniyor…", muted)
-        blank = muted("│ ") + " " * inner + muted(" │")
-        lines.extend([blank] * (height - len(lines) - 3))
-        span = "0"
-        if view.rows:
-            end = min(len(view.rows), view.offset + page)
-            span = f"{view.offset + 1}–{end}/{len(view.rows)}"
+        while len(lines) < inbox_end:
+            row()
         border("╰", "╯", f"{span}   ·   Son kontrol {view.synced or '—'}")
         if view.draft is not None:
             center(gold("Enter") + " Kaydet   " + gold("Esc") + " İptal   Boş bırak → Kapat")

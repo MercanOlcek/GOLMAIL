@@ -29,5 +29,19 @@ class PreviewTest(unittest.TestCase):
             for width, height in [(44, 13), (80, 24)]:
                 lines = render(terminal, width, height, view)
                 self.assertEqual(len(lines), height - 1)
-                self.assertIn("Toplanti", "".join(lines))
-                self.assertIn("Yarin ofiste", "".join(lines))
+                mail = next(line for line in lines if "Ada" in line)
+                self.assertIn("Yarin ofiste", mail)
+                self.assertNotIn("Toplanti", mail)
+
+    def test_single_line_rows_and_subject_fallback(self):
+        terminal = Terminal()
+        view = View("a@b", status="Online",
+                    rows=[(1, "長" * 40, "Başlık"), (2, "Ada", "Yalnız konu")],
+                    previews={1: "İlk\nmesaj " * 50})
+        for view.dictation in (None, Event()):
+            lines = render(terminal, 44, 14, view)
+            self.assertTrue(all(terminal.length(line) == 44 for line in lines))
+            first = next(i for i, line in enumerate(lines) if "İlk mesaj" in line)
+            self.assertIn("長", lines[first])
+            self.assertIn("Ada", lines[first + 1])
+            self.assertIn("Yalnız konu", lines[first + 1])

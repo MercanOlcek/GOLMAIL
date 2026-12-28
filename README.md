@@ -2,17 +2,19 @@
 
 **Monitor your Gmail inbox from the terminal.** Play your favorite anthem when new mail arrives. When a message matches a keyword, see the sender and subject at the top of the screen.
 
-[Installation](#installation) · [Autostart](#autostart) · [Keyword alerts](#keyword-alerts) · [Keyboard shortcuts](#keyboard-shortcuts) · [Development](#development) · [License](#license)
+[Installation](#installation) · [Autostart](#autostart) · [Spoken summaries](#spoken-summaries-linux) · [Keyword alerts](#keyword-alerts) · [Keyboard shortcuts](#keyboard-shortcuts) · [Development](#development) · [License](#license)
 
 ![GolMail sign-in screen with an ASCII logo, falling snow, and a footballer kicking a ball](docs/golmail-login.png)
 
 ## How it works
 
-GolMail opens with your **15 most recent messages**, newest first. The first check is silent. While GolMail is running, it checks Gmail about **every 15 seconds**. If several messages arrive between checks, your selected track plays once.
+GolMail opens with your **15 most recent messages**, newest first. The first check is silent. While GolMail is running, it checks Gmail about **every 15 seconds**. In MP3 mode, your selected track plays once per check with new mail.
+
+Each message fits on one line. **KİMDEN** shows the sender and **METİN** shows a preview of the message body. If the preview is empty, GolMail shows the subject or a dash (—) if both are empty. Long names and previews end with an ellipsis (…). Widen the terminal to see more text.
 
 | Feature | What you can do |
 | --- | --- |
-| Full-screen inbox | See senders, subjects, connection status, and the time of the last check on one screen. |
+| Full-screen inbox | Scroll with **↑** and **↓**. The sender and preview stay visible in both audio modes. |
 | MP3 notifications | Add files, switch tracks, and preview your selection while GolMail is running. |
 | Keyword alerts | Watch for a phrase in the subject or body of new messages. A red banner appears for 10 seconds when a message matches. |
 | Read-only access | Check mail over IMAP without marking messages as read. |
@@ -20,11 +22,19 @@ GolMail opens with your **15 most recent messages**, newest first. The first che
 | [Autostart](#autostart) | Open GolMail in your default terminal automatically when you sign in to your desktop. |
 | Terminal sessions | On supported Linux systems, reopen GolMail in the same terminal to sign in automatically. |
 
-![Full-screen GolMail inbox showing connection status and the time of the last check](docs/inbox.png)
+```text
+KİMDEN      │ METİN
+Ada         │ Toplantı saat 17.00’ye ertelendi.
+Deniz       │ Sunumu yarın sabah göndereceğim.
+```
 
 ## Spoken summaries (Linux)
 
-With Ollama running locally and ALSA playback (aplay) installed, run:
+![Illustration of the spoken summary controls above the MP3 controls](docs/audio-modes.png)
+
+*Press **D** to switch between the two panels. Only one appears at a time.*
+
+After [installation](#installation), start Ollama locally, make sure ALSA playback (`aplay`) is available, then run the following commands.
 
 ```bash
 ollama pull llama3
@@ -96,7 +106,7 @@ In the inbox, press **Ctrl+I**, type `test`, and press **Enter** to save. In the
 
 - Track one word or phrase of up to 64 characters at a time. Matching ignores case and includes partial matches. For example, `payment` matches `payments`.
 - GolMail checks the subject first. If needed, it loads the full message into memory and searches the plain text, falling back to HTML when plain text is unavailable. It skips attachments.
-- GolMail scans only new messages. If several match during one check, it displays the newest match. The selected track plays for all new mail, even when the keyword is absent.
+- GolMail scans only new messages. If several match during one check, it displays the newest match. In MP3 mode, new mail triggers playback even when the keyword is absent.
 - To disable alerts, press **Ctrl+I**, clear the field, and press **Enter**. GolMail forgets the keyword when you quit.
 
 ## Notification sound
@@ -104,8 +114,6 @@ In the inbox, press **Ctrl+I**, type `test`, and press **Enter** to save. In the
 Place MP3 files in the [mp3/](mp3/) directory. GolMail scans this directory and the project root every two seconds. At startup, it selects the first track in the sorted list. Use **←** and **→** to switch tracks. Your selection takes effect immediately. Press **P** to preview and **S** to stop.
 
 Only `.mp3` files appear in the list. The inbox and keyword alerts still work without audio files.
-
-![GolMail inbox with a Trabzonspor anthem selected as the notification sound](docs/sound-selection.png)
 
 ## Keyboard shortcuts
 
@@ -122,6 +130,8 @@ Only `.mp3` files appear in the list. The inbox and keyword alerts still work wi
 | Inbox | Q or Esc | Quit and keep the session on supported systems |
 
 ## Sessions and privacy
+
+Message previews can include verification codes and other private details. Check what’s visible before sharing your screen or posting a screenshot.
 
 GolMail connects to Gmail over TLS. On Linux systems with `libkeyutils`, GolMail stores your email address and app password in the kernel’s session keyring for up to **12 hours** after the first successful sync. You need to sign in again in a different terminal session. Without keyring support, GolMail prompts you to sign in each time it starts.
 
